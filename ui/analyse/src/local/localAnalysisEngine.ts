@@ -37,7 +37,10 @@ export class LocalAnalysisEngine {
   private finishNode: (error?: 'cancelled') => void = () => {};
 
   constructor(private readonly ctrl: AnalyseCtrl) {
-    this.nodes = mainlineNodeList(structuredCloneLite(this.ctrl.tree.root));
+    const mainline = mainlineNodeList(structuredCloneLite(this.ctrl.tree.root));
+    // moves played after the end of a real game are a variation, not part of the game
+    const isGame = !this.ctrl.study && !this.ctrl.synthetic;
+    this.nodes = isGame ? mainline.filter(n => n.ply <= this.ctrl.data.game.turns) : mainline;
     this.nodeIndex = this.nodes.length - 1;
     for (const [i, node] of this.nodes.entries()) {
       node.eval = node.ceval = undefined;
