@@ -99,9 +99,13 @@ export function detectPins(cb: Board): Pin[] {
         const pinnedPiece = cb.get(pinned);
         if (!pinnedPiece) continue;
 
+        const existing = pins.findIndex(p => p.pinned === pinned);
         if (targetPiece.role === 'king') {
-          // Absolute pin
+          // Absolute pin, takes precedence over any relative pin of the same piece
+          if (existing >= 0) pins.splice(existing, 1);
           pins.push({ pinned, pinner: square, target });
+        } else if (existing >= 0) {
+          // Already pinned, keep one pin per pinned piece
         } else {
           // Relative pin
           const valTarget = values[targetPiece.role];
